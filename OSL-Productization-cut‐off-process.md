@@ -61,5 +61,8 @@ To stage all required files, you can use:
 
 ```shell
 git add packages/redhat-env/env/index.js packages/root-env/env/index.js packages/osl-*/generated
+git add -f packages/osl-management-console-image/generated/modules/osl-management-console/added/image-env-to-json-standalone
 git commit -m "update OSL images to version 1.35 CR1"
 ```
+
+As a reference, take a look in the PR that was opened for OSL 1.35 CR1: https://github.com/kubesmarts/kie-tools/pull/23
