@@ -44,7 +44,8 @@ Export productized versions as env variables
 ```shell
 export KOGITO_RUNTIME_version=9.102.0.redhat-00004
 export SONATAFLOW_QUARKUS_DEVUI_VERSION=${KOGITO_RUNTIME_version}
-export QUARKUS_PLATFORM_version=3.8.6.redhat-00004
+export QUARKUS_PLATFORM_GROUPID=com.redhat.quarkus.platform
+export QUARKUS_PLATFORM_version=3.8.6.SP1-redhat-00002
 ```
 
 Run `build:dev` for each image
