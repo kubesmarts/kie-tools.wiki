@@ -1,1 +1,1 @@
-Welcome to the kie-tools wiki!
+Use the right menu to navigate through the wiki.
