@@ -10,10 +10,12 @@ We maintain alignment with upstream's snapshot update schedule and do not deviat
 # Pushing SonataFlow Images Based on a Specific Kogito Snapshot Version
 Since the automated image publishing process does not account for weekly Kogito Runtimes and Apps snapshots, you can manually trigger the [Images Publishing Pipeline](https://github.com/kubesmarts/kie-tools/actions/workflows/osl_publish_images_snapshots.yml) to publish images for a specific snapshot version.
 
-To initiate the image publishing workflow, wait for the corresponding [Kogito Runtimes tag](https://github.com/apache/incubator-kie-kogito-runtimes/tags) to be published. Once the pipeline completes, the images will be available on [Kubesmarts Quay](https://quay.io/organization/kubesmarts) under the specified Kogito SNAPSHOT version.
+To initiate the image publishing workflow, wait for the corresponding [Kogito Runtimes tag](https://github.com/apache/incubator-kie-kogito-runtimes/tags) to be published. Once the pipeline is complete, the images will be available on [Kubesmarts Quay](https://quay.io/organization/kubesmarts) under the specified Kogito SNAPSHOT version.
 
 > [!IMPORTANT]
 > When triggering the image publishing pipeline, ensure the tag version includes the `-SNAPSHOT` suffix.
+
+There's a special case for the `999-SNAPSHOT` Kogito version. Before building the images, this version tag will trigger a pull and build of Drools, Kogito Runtimes, and Apps. This method guarantees that the images have the latest commits in these repositories.
 
 # Workflow Overview
 
@@ -68,3 +70,11 @@ To initiate the image publishing workflow, wait for the corresponding [Kogito Ru
 ```
 
 Built with https://asciiflow.com/ *
+
+# Image Tag Matrix Description
+
+| Image Tag | Description | Kogito Version |
+| --------- | ----------- | -------------- |
+| `:main`   | Corresponds to the `main` branch of this repository | Comes from [root-env package](https://github.com/kubesmarts/kie-tools/blob/main/packages/root-env/env/index.js#L73) `KOGITO_RUNTIME_version` variable. |
+| `:999-SNAPSHOT` | Corresponds to the latest commit from Drools, Kogito Runtimes, and Apps and this repo `main` branch | `999-SNAPSHOT` |
+| `:<version>`    | Corresponds to the given version when running the [Publish Images Snapshot](https://github.com/kubesmarts/kie-tools/actions/workflows/osl_publish_images_snapshots.yml) pipeline, overriding the default `KOGITO_RUNTIME_version` in the root-env package. | `<version>` |
