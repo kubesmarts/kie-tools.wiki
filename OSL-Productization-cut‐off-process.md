@@ -8,7 +8,7 @@ The following tools needs to be installed in your local system:
 - Java `17`
 - Node `20`
 - pnpm `9.3.0`
-- Go `1.21`
+- Go `1.22`
 
 # Repositories info
 
@@ -89,7 +89,7 @@ There is no example PR yet for this repository as it was created after 1.35 and 
     * From kie-tools root directory run `$ pnpm bootstrap`
 
 4. Bootstrap each image that needs to be productized
-    * `pnpm bootstrap -r -F '@osl/osl-data-index-ephemeral-image...' -F '@osl/osl-data-index-postgresql-image...' -F '@osl/osl-jobs-service-ephemeral-image...' -F '@osl/osl-jobs-service-postgresql-image...' -F '@osl/osl-swf-builder-image...' -F '@osl/osl-swf-devmode-image...' -F '@osl/osl-management-console-image...'`
+    * `pnpm bootstrap -r -F '@osl/osl-data-index-ephemeral-image...' -F '@osl/osl-data-index-postgresql-image...' -F '@osl/osl-jobs-service-ephemeral-image...' -F '@osl/osl-jobs-service-postgresql-image...' -F '@osl/osl-swf-builder-image...' -F '@osl/osl-swf-devmode-image...' -F '@osl/osl-management-console-image...' -F '@osl/osl-db-migrator-tool-image...'`
 
 5. Build the dependencies of `osl-management-console-image` to avoid issues with Kogito/Drools versions later
     * `pnpm -r -F '@osl/osl-management-console-image...' build:dev`
@@ -101,7 +101,7 @@ There is no example PR yet for this repository as it was created after 1.35 and 
     * `export QUARKUS_PLATFORM_version=3.8.6.SP1-redhat-00002`
 
 7. Run build:dev for each prod image
-    * `pnpm -F '@osl/osl-data-index-ephemeral-image' -F '@osl/osl-data-index-postgresql-image' -F '@osl/osl-jobs-service-ephemeral-image' -F '@osl/osl-jobs-service-postgresql-image' -F '@osl/osl-swf-builder-image' -F '@osl/osl-swf-devmode-image' -F '@osl/osl-management-console-image' build:dev`
+    * `pnpm -F '@osl/osl-data-index-ephemeral-image' -F '@osl/osl-data-index-postgresql-image' -F '@osl/osl-jobs-service-ephemeral-image' -F '@osl/osl-jobs-service-postgresql-image' -F '@osl/osl-swf-builder-image' -F '@osl/osl-swf-devmode-image' -F '@osl/osl-management-console-image' -F '@osl/osl-db-migrator-tool-image' build:dev`
 
 8. Commit all changes done in the images and open a PR to properly prod branch. To stage all required files, you can use:
     * `git add packages/redhat-env/env/index.js packages/root-env/env/index.js packages/osl-*/generated`
