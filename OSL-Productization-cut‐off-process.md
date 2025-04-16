@@ -79,14 +79,16 @@ There is no example PR yet for this repository as it was created after 1.35 and 
 
 ## Cut-off for Images (kubesmarts/kie-tools repository)
 
-1. Create a new branch from `main`, e.g: `9.102.x-prod`
+1. Create a new branch from `main`, e.g: `9.103.x-prod`
 
 2. Update versions in index.js files.
     * Update variable `OSL__branchName` in `packages/redhat-env/env/index.js` with the proper branch name, e.g `1.35`
     * Update variable `KIE_TOOLS_BUILD__streamName` in `packages/root-env/env/index.js` with proper stream version, e.g `1.35.0`
 
-3. Bootstrap the root of kie-tools
-    * From kie-tools root directory run `$ pnpm bootstrap`
+3. ~~Bootstrap the root of kie-tools~~
+    * ~~From kie-tools root directory run `$ pnpm bootstrap`~~
+
+[_Note_] you can skip this as we need only images to be bootstraped which next step
 
 4. Bootstrap each image that needs to be productized
     * `pnpm bootstrap -r -F '@osl/osl-data-index-ephemeral-image...' -F '@osl/osl-data-index-postgresql-image...' -F '@osl/osl-jobs-service-ephemeral-image...' -F '@osl/osl-jobs-service-postgresql-image...' -F '@osl/osl-swf-builder-image...' -F '@osl/osl-swf-devmode-image...' -F '@osl/osl-management-console-image...' -F '@osl/osl-db-migrator-tool-image...'`
@@ -95,10 +97,10 @@ There is no example PR yet for this repository as it was created after 1.35 and 
     * `pnpm -r -F '@osl/osl-management-console-image...' build:dev`
 
 6. Export productized versions as env variables
-    * `export KOGITO_RUNTIME_version=9.102.0.redhat-00004`
+    * `export KOGITO_RUNTIME_version=9.103.0.redhat-00002`
     * `export SONATAFLOW_QUARKUS_DEVUI_VERSION=${KOGITO_RUNTIME_version}`
     * `export QUARKUS_PLATFORM_GROUPID=com.redhat.quarkus.platform`
-    * `export QUARKUS_PLATFORM_version=3.8.6.SP1-redhat-00002`
+    * `export QUARKUS_PLATFORM_version=3.15.4-redhat-00001`
 
 7. Run build:dev for each prod image
     * `pnpm -F '@osl/osl-data-index-ephemeral-image' -F '@osl/osl-data-index-postgresql-image' -F '@osl/osl-jobs-service-ephemeral-image' -F '@osl/osl-jobs-service-postgresql-image' -F '@osl/osl-swf-builder-image' -F '@osl/osl-swf-devmode-image' -F '@osl/osl-management-console-image' -F '@osl/osl-db-migrator-tool-image' build:dev`
