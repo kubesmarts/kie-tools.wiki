@@ -87,8 +87,7 @@ There is no example PR yet for this repository as it was created after 1.35 and 
 
 3. ~~Bootstrap the root of kie-tools~~
     * ~~From kie-tools root directory run `$ pnpm bootstrap`~~
-
-[_Note_] you can skip this as we need only images to be bootstraped which next step
+    *[*Note*] you can skip this as we need only images to be bootstraped which next step
 
 4. Bootstrap each image that needs to be productized
     * `pnpm bootstrap -r -F '@osl/osl-data-index-ephemeral-image...' -F '@osl/osl-data-index-postgresql-image...' -F '@osl/osl-jobs-service-ephemeral-image...' -F '@osl/osl-jobs-service-postgresql-image...' -F '@osl/osl-swf-builder-image...' -F '@osl/osl-swf-devmode-image...' -F '@osl/osl-management-console-image...' -F '@osl/osl-db-migrator-tool-image...'`
@@ -100,7 +99,7 @@ There is no example PR yet for this repository as it was created after 1.35 and 
     * `export KOGITO_RUNTIME_version=9.103.0.redhat-00002`
     * `export SONATAFLOW_QUARKUS_DEVUI_VERSION=${KOGITO_RUNTIME_version}`
     * `export QUARKUS_PLATFORM_GROUPID=com.redhat.quarkus.platform`
-    * `export QUARKUS_PLATFORM_version=3.15.4-redhat-00001`
+    * `export QUARKUS_PLATFORM_version=3.15.4.redhat-00001`
 
 7. Run build:dev for each prod image
     * `pnpm -F '@osl/osl-data-index-ephemeral-image' -F '@osl/osl-data-index-postgresql-image' -F '@osl/osl-jobs-service-ephemeral-image' -F '@osl/osl-jobs-service-postgresql-image' -F '@osl/osl-swf-builder-image' -F '@osl/osl-swf-devmode-image' -F '@osl/osl-management-console-image' -F '@osl/osl-db-migrator-tool-image' build:dev`
@@ -108,7 +107,9 @@ There is no example PR yet for this repository as it was created after 1.35 and 
 8. Commit all changes done in the images and open a PR to properly prod branch. To stage all required files, you can use:
     * `git add packages/redhat-env/env/index.js packages/root-env/env/index.js packages/osl-*/generated`
     * `git add -f packages/osl-management-console-image/generated/modules/osl-management-console/added/image-env-to-json-standalone`
-    * `git commit -m "update OSL images to version 1.35 CR1"`
+    * `git add -f packages/osl-*-image/resources`
+    * `git commit -m "update OSL images to version 1.36 CR1"`
+    * Throw away all other unstaged files `git restore .`
     * *Notes*: As a reference, you can take a look in the PR that was opened for OSL 1.35 CR1: https://github.com/kubesmarts/kie-tools/pull/23
 
 
