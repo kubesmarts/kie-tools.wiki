@@ -106,7 +106,7 @@ There is no example PR yet for this repository as it was created after 1.35 and 
 
 8. Commit all changes done in the images and open a PR to properly prod branch. To stage all required files, you can use:
     * `git add packages/redhat-env/env/index.js packages/root-env/env/index.js packages/osl-*/generated`
-    * `git add -f packages/osl-management-console-image/generated/modules/osl-management-console/added/image-env-to-json-standalone`
+    * `git add -f packages/osl-management-console-image/generated/modules/osl-management-console/added/image-env-to-json-linux-amd64`
     * `git add -f packages/osl-*-image/resources`
     * `git commit -m "update OSL images to version 1.36 CR1"`
     * Throw away all other unstaged files `git restore .`
