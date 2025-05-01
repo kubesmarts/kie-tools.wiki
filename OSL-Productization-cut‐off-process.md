@@ -115,6 +115,20 @@ There is no example PR yet for this repository as it was created after 1.35 and 
 
 The last image that is missing to be prepared is the Bundle image. The bundle image depends on the sha256 of the productized Operator that at this point may have been built or not yet. Anyway, the steps to prepare the bundle are the following ones.
 
+0. `export SONATAFLOW_OPERATOR__kogitoDataIndexPostgresqlImage=registry.redhat.io/openshift-serverless-1/logic-data-index-postgresql-rhel8:1.36.0`
+
+    `export SONATAFLOW_OPERATOR__kogitoDataIndexEphemeralImage=registry.redhat.io/openshift-serverless-1/logic-data-index-ephemeral-rhel8:1.36.0`
+
+    `export SONATAFLOW_OPERATOR__kogitoJobsServicePostgresqlImage=registry.redhat.io/openshift-serverless-1/logic-jobs-service-postgresql-rhel8:1.36.0`
+
+    `export SONATAFLOW_OPERATOR__kogitoJobsServiceEphemeralImage=registry.redhat.io/openshift-serverless-1/logic-jobs-service-ephemeral-rhel8:1.36.0`
+
+    `export SONATAFLOW_OPERATOR__sonataflowDevModeImage=registry.redhat.io/openshift-serverless-1/logic-swf-devmode-rhel8:1.36.0`
+
+    `export SONATAFLOW_OPERATOR__sonataflowBuilderImage=registry.redhat.io/openshift-serverless-1/logic-swf-builder-rhel8:1.36.0`
+
+    `export SONATAFLOW_OPERATOR__kogitoDBMigratorToolImage=registry.redhat.io/openshift-serverless-1/logic-db-migrator-tool-rhel8:1.36.0`
+
 1. Bootstrap the bundle image
     * `pnpm bootstrap -r -F '@osl/osl-operator-bundle-image...'`
 
@@ -124,7 +138,7 @@ The last image that is missing to be prepared is the Bundle image. The bundle im
     * *Notes*: To find the operator sha you can either manually look on Brew for the latest build or run a helper script which is available on kie-tools repository: `./packages/osl-operator-bundle-image/resources/scripts/get-images-sha.sh 1.35`
 
 3. Run build:dev for bundle image
-    * `pnpm -F '@osl/osl-operator-bundle-image' build:dev`
+    * `pnpm -F '@osl/osl-operator-bundle-image'... build:dev`
 
 4. Commit all changes done in the bundle image and open a PR to properly prod branch. To stage all required files, you can use:
     * `git add packages/osl-operator-bundle-image/`
