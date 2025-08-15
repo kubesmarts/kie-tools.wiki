@@ -24,20 +24,15 @@ The following tools needs to be installed in your local system:
 4. kiegroup/kogito-examples
     * Kogito-examples project is Java only build and is built on PNC.
 
-5. kiegroup/kie-tools
-    * Contains artifacts required by the images, like Quarkus DevUI. Builds are done on PNC.
-        * *Notes*: This midstream repository has some poms that are specific to midstream and do not exist on Apache upstream, as upstream builds it in a totally different way.
-    * Contains the kn-workflow-plugin Binary and it is built on Brew as an RPM.
-
-6. kubesmarts/osl-images
+5. kubesmarts/osl-images
     * Contains the Operator and Kn Workflow CLI images. Images build are done on OSBS.
         * *Notes*: Before OSL 1.36 the Operator and Kn Workflow CLI images were built from kiegroup/kogito-serverless-operator repository.
     * Contains the offline maven repository for devmode and builder images. Builds are done on PNC.
         * *Notes*: Before OSL 1.36 the offline maven repositories were built from kiegroup/kogito-images repository.
 
-7. kubesmarts/kie-tools
+6. kubesmarts/kie-tools
     1. Build all other images and Bundle image.
-        * *Notes*: This is the new midstream fork of kiegroup/kie-tools and currently used to build images only. Before OSl 1.36 the Bundle image was built from kiegroup/kogito-serverless-operator repository.
+        * *Notes*: This is the new midstream fork of kie-tools and currently used to build artifacts and images too. Before OSl 1.36 the Bundle image was built from kiegroup/kogito-serverless-operator repository.
 
 
 # Productization cut-off
@@ -60,7 +55,7 @@ For projects `kiegroup/drools`, `kiegroup/kogito-runtimes`, `kiegroup/kogito-app
     * To adjust CI checks for prod branch, you can see previous PR opened for those repositories. See [Drools PR for `9.102.x-prod branch`](https://github.com/kiegroup/drools/pull/85)
     * *Notes*: You can find those PRs for the other repos looking in PR merged on GitHub.
 
-For project `kiegroup/kie-tools` follow the steps:
+For project `kubesmarts/kie-tools` follow the steps:
 
 1. Create a new branch from `main`, e.g: `9.102.x-prod`
     * No other changes are required, as CI is currently not working properly for this repository and the versions from the poms will be replaced to correct versions during productization build due to PME tool usage.
