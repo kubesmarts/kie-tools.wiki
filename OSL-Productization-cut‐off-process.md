@@ -6,9 +6,9 @@ The following tools needs to be installed in your local system:
 
 - Maven `3.9.6`
 - Java `17`
-- Node `20`
+- Node `22`
 - pnpm `9.3.0`
-- Go `1.22`
+- Go `1.23.8`
 
 # Repositories info
 
@@ -74,47 +74,50 @@ There is no example PR yet for this repository as it was created after 1.35 and 
 
 ## Cut-off for Images (kubesmarts/kie-tools repository)
 
-1. Create a new branch from `main`, e.g: `9.103.x-prod`
+1. Create a new branch from `main`, e.g: `9.104.x-prod`
 
-2. Update the release version `package.json` file to the target version. E.g. `1.36.0`. Usually, this version is set to `0.0.0`.
+2. Update the release version `package.json` file to the target version. E.g. `1.37.0`. Usually, this version is set to `0.0.0`.
 
 3. Update versions in index.js files.
-    * `OSL__branchName` in `packages/redhat-env/env/index.js` with the proper branch name, e.g `1.35`
-    * `KIE_TOOLS_BUILD__streamName` in `packages/root-env/env/index.js` with proper stream version, e.g `1.35.0`
+    * `OSL__branchName` in `packages/redhat-env/env/index.js` with the proper branch name, e.g `1.36`
+    * `KIE_TOOLS_BUILD__streamName` in `packages/root-env/env/index.js` with proper stream version, e.g `1.36.0`
     * Variables in `packages/sonataflow-operator/env/index.js`:
-       * `SONATAFLOW_OPERATOR__kogitoDataIndexPostgresqlImage=registry.redhat.io/openshift-serverless-1/logic-data-index-postgresql-rhel8:1.36.0`
-       * `SONATAFLOW_OPERATOR__kogitoDataIndexEphemeralImage=registry.redhat.io/openshift-serverless-1/logic-data-index-ephemeral-rhel8:1.36.0`
-       * `SONATAFLOW_OPERATOR__kogitoJobsServicePostgresqlImage=registry.redhat.io/openshift-serverless-1/logic-jobs-service-postgresql-rhel8:1.36.0`
-       * `SONATAFLOW_OPERATOR__kogitoJobsServiceEphemeralImage=registry.redhat.io/openshift-serverless-1/logic-jobs-service-ephemeral-rhel8:1.36.0`
-       * `SONATAFLOW_OPERATOR__sonataflowDevModeImage=registry.redhat.io/openshift-serverless-1/logic-swf-devmode-rhel8:1.36.0`
-       * `SONATAFLOW_OPERATOR__sonataflowBuilderImage=registry.redhat.io/openshift-serverless-1/logic-swf-builder-rhel8:1.36.0`
-       * `SONATAFLOW_OPERATOR__kogitoDBMigratorToolImage=registry.redhat.io/openshift-serverless-1/logic-db-migrator-tool-rhel8:1.36.0`
+       * `SONATAFLOW_OPERATOR__kogitoDataIndexPostgresqlImage=registry.redhat.io/openshift-serverless-1/logic-data-index-postgresql-rhel8:1.37.0`
+       * `SONATAFLOW_OPERATOR__kogitoDataIndexEphemeralImage=registry.redhat.io/openshift-serverless-1/logic-data-index-ephemeral-rhel8:1.37.0`
+       * `SONATAFLOW_OPERATOR__kogitoJobsServicePostgresqlImage=registry.redhat.io/openshift-serverless-1/logic-jobs-service-postgresql-rhel8:1.37.0`
+       * `SONATAFLOW_OPERATOR__kogitoJobsServiceEphemeralImage=registry.redhat.io/openshift-serverless-1/logic-jobs-service-ephemeral-rhel8:1.37.0`
+       * `SONATAFLOW_OPERATOR__sonataflowDevModeImage=registry.redhat.io/openshift-serverless-1/logic-swf-devmode-rhel8:1.37.0`
+       * `SONATAFLOW_OPERATOR__sonataflowBuilderImage=registry.redhat.io/openshift-serverless-1/logic-swf-builder-rhel8:1.37.0`
+       * `SONATAFLOW_OPERATOR__kogitoDBMigratorToolImage=registry.redhat.io/openshift-serverless-1/logic-db-migrator-tool-rhel8:1.37.0`
 
 4. ~~Bootstrap the root of kie-tools~~
-    * ~~From kie-tools root directory run `$ pnpm bootstrap`~~
-    *[*Note*] you can skip this as we need only images to be bootstraped which next step
+    * ~~From kie-tools root directory run `$ pnpm bootstrap`~~  [*Note*] you can skip this as we need only images to be bootstraped which is next step 
+    * Set environment variable to enable container image builds: `export KIE_TOOLS_BUILD__buildContainerImages=true`
 
 5. Bootstrap each image that needs to be productized
-    * `pnpm bootstrap -r -F '@osl/osl-data-index-ephemeral-image...' -F '@osl/osl-data-index-postgresql-image...' -F '@osl/osl-jobs-service-ephemeral-image...' -F '@osl/osl-jobs-service-postgresql-image...' -F '@osl/osl-swf-builder-image...' -F '@osl/osl-swf-devmode-image...' -F '@osl/osl-management-console-image...' -F '@osl/osl-db-migrator-tool-image...'`
+    * `pnpm -F 'osl-data-index-ephemeral-image...' -F 'osl-data-index-postgresql-image...' -F 'osl-jobs-service-ephemeral-image...' -F 'osl-jobs-service-postgresql-image...' -F 'osl-swf-builder-image...' -F 'osl-swf-devmode-image...' -F 'osl-management-console-image...' -F 'osl-db-migrator-tool-image...' -F 'osl-operator-bundle-image...' -F '!@kie-tools/dmn-marshaller-backend-compatibility-tester' --workspace-concurrency=1 build:prod`
 
-6. Build the dependencies of `osl-management-console-image` to avoid issues with Kogito/Drools versions later
-    * `pnpm -r -F '@osl/osl-management-console-image...' build:dev`
+6. ~~Build the dependencies of `osl-management-console-image` to avoid issues with Kogito/Drools versions later~~
+    * ~~`pnpm -r -F '@osl/osl-management-console-image...' build:dev`~~
+   
+    NOTE : The explicit separate dependency build step for osl-management-console-image is no longer in the script, these dependencies are handled within the unified build flow now.
 
-7. Export productized versions as env variables
-    * `export KOGITO_RUNTIME_version=9.103.0.redhat-00002`
-    * `export SONATAFLOW_QUARKUS_DEVUI_VERSION=${KOGITO_RUNTIME_version}`
-    * `export QUARKUS_PLATFORM_GROUPID=com.redhat.quarkus.platform`
-    * `export QUARKUS_PLATFORM_version=3.15.4.redhat-00001`
+7. ~~Export productized versions as env variables~~
+    * ~~`export KOGITO_RUNTIME_version=9.103.0.redhat-00002`~~
+    * ~~`export SONATAFLOW_QUARKUS_DEVUI_VERSION=${KOGITO_RUNTIME_version}`~~
+    * ~~`export QUARKUS_PLATFORM_GROUPID=com.redhat.quarkus.platform`~~
+    * ~~`export QUARKUS_PLATFORM_version=3.15.4.redhat-00001`~~
 
-8. Run build:dev for each prod image
-    * `pnpm -F '@osl/osl-data-index-ephemeral-image' -F '@osl/osl-data-index-postgresql-image' -F '@osl/osl-jobs-service-ephemeral-image' -F '@osl/osl-jobs-service-postgresql-image' -F '@osl/osl-swf-builder-image' -F '@osl/osl-swf-devmode-image' -F '@osl/osl-management-console-image' -F '@osl/osl-db-migrator-tool-image' build:dev`
+  NOTE : Exporting product version environment variables is no longer a core focus of the automated workflow. By default, these variables are managed within the build system, and manual overrides should only be applied when necessary.
+
+8. ~~Run build:dev for each prod image~~
+    * ~~`pnpm -F '@osl/osl-data-index-ephemeral-image' -F '@osl/osl-data-index-postgresql-image' -F '@osl/osl-jobs-service-ephemeral-image' -F '@osl/osl-jobs-service-postgresql-image' -F '@osl/osl-swf-builder-image' -F '@osl/osl-swf-devmode-image' -F '@osl/osl-management-console-image' -F '@osl/osl-db-migrator-tool-image' build:dev`~~
+
+   NOTE : The previous approach of executing build:dev individually for each production image has been deprecated. The current process consolidates the build into a single, targeted build:prod command leveraging filter flags.
 
 9. Commit all changes done in the images and open a PR to properly prod branch. To stage all required files, you can use:
-    * `git add packages/redhat-env/env/index.js packages/root-env/env/index.js packages/osl-*/generated`
-    * `git add -f packages/osl-management-console-image/generated/modules/osl-management-console/added/image-env-to-json-linux-amd64`
-    * `git add -f packages/osl-*-image/resources`
+    * `git add .`
     * `git commit -m "update OSL images to version 1.36 CR1"`
-    * Throw away all other unstaged files `git restore .`
     * *Notes*: As a reference, you can take a look at the PR that was opened for OSL 1.35 CR1: https://github.com/kubesmarts/kie-tools/pull/23
 
 ## Build bundle Operator Image (kubesmarts/kie-tools repository)
