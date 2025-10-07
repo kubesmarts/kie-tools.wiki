@@ -43,19 +43,113 @@ When it is decided to have a cut-off for a new OSL version, we first need to mak
 
 For OSL 1.35 the branch name was `9.102.x-prod` and the version `9.102.0` which becomes `9.102.0.redhat-xxxxx` during productization builds.
 
+This is the version PNC build produces, it will always have this format and in case of rebuilds the XXXXX, usually 00001,  will keep incrementing every time the build is repeated. As a result the productization process is intertwined with cut-off procedures and parts of the product require these repositories built in PNC with the PNC version available. This needs to be kept in mind and updated on kubesmarts/kie-tools & kubesmarts/osl-images repositories product branches in case there is any rebuild of Java projects.
+
+<b style="font-weight:normal;" id="docs-internal-guid-b3390c35-7fff-587e-24fc-01c5c92f7a68"><p dir="ltr" style="line-height:1.38;background-color:#ffffff;margin-top:0pt;margin-bottom:12pt;padding:-9pt 0pt 0pt 0pt;"></p><div dir="ltr" style="margin-left:0pt;" align="left">
+PRODUCT_VERSION | PRODUCT_BRANCH | KOGITO_VERSION
+-- | -- | --
+1.35.0 | 9.102.x-prod | 9.102.0
+1.36.0 | 9.103.x-prod | 9.103.0
+1.37.0 | 9.104.x-prod | 9.104.0
+
+</div></b>
+
 For projects `kiegroup/drools`, `kiegroup/kogito-runtimes`, `kiegroup/kogito-app` and `kiegroup/kogito-examples` follow the steps:
 
-1. Create a new branch from `main`, e.g: `9.102.x-prod`
+### Step 1: Create a New Product Branch
 
-2. Change the version from `999-SNAPSHOT` to the version of the release, e.g: `9.102.0`. Create a commit and push it to the prod branch.
-    * Version change can be done using bash command like: `$ find . -name pom.xml | xargs sed -i "s/>999-SNAPSHOT</>9.102.0</g"`. See [push for Drools `9.102.x-prod` branch](https://github.com/kiegroup/drools/commit/099886f1d1e9afa2070a40d537b05c2428d0ebc6).
+Create a new branch from the main branch for the release version.
+Example:
 
-3. Remove modules not part of the product and adjust CI checks for prod branch.
-    * To remove modules not part of the product run `$ ./productized/remove_modules.sh ./productized/modules` and create a commit with the changes.
-    * To adjust CI checks for prod branch, you can see previous PR opened for those repositories. See [Drools PR for `9.102.x-prod branch`](https://github.com/kiegroup/drools/pull/85)
-    * *Notes*: You can find those PRs for the other repos looking in PR merged on GitHub.
+```
+git checkout main
+git pull origin main
+git checkout -b 9.104.x-prod
+```
 
-For project `kubesmarts/kie-tools` follow the steps:
+### Step 2: Update Version from 999-SNAPSHOT to Release Version
+
+Change all instances of 999-SNAPSHOT to the new release version (e.g., 9.104.0).
+
+Example:
+
+```
+find . -name pom.xml | xargs sed -i "s/>999-SNAPSHOT</>9.104.0</g"
+```
+
+Verify that all instances were updated:
+
+```
+grep -Rni "999-SNAPSHOT" .
+```
+
+Note:
+We use the find command because Maven’s built-in version update utilities do not cover all the required locations.
+
+Commit the version changes:
+
+```
+git status
+git add .
+git commit -m "Change version from 999-SNAPSHOT to 9.104.0"
+```
+See [push for Drools 9.102.x-prod branch](https://github.com/kiegroup/drools/commit/099886f1d1e9afa2070a40d537b05c2428d0ebc6).
+
+### Step 3: Remove Non-Product Modules
+
+Remove modules not included in the productized build:
+
+```
+./productized/remove_modules.sh ./productized/modules
+```
+
+Commit the removal changes:
+
+```
+git status
+git add .
+git commit -m "Remove modules not part of the product"
+```
+
+Notes: 
+To adjust CI checks for prod branches, you can see previous PRs for those repositories. 
+See [Drools PR for 9.102.x-prod branch](https://github.com/kiegroup/drools/pull/85)
+You can find those PRs for the other repos looking in PR merged on GitHub.
+These updates are done manually for the product branch. On the contrary, nightly builds execute these scripts automatically before executing the build. 
+
+### Step 4: Verify Changes Locally
+
+Before creating the PR, ensure the project builds successfully locally:
+
+Example for Drools
+
+```
+mvn install -B -Dmaven.test.failure.ignore=true -Drevapi.skip=true -Denforcer.skip=true -Dgwt.compiler.localWorkers=1 -Dproductized=true -DskipTests=true -Dfindbugs.skip=true -Dspotbugs.skip=true -Dcheckstyle.skip=true -Dmaven.javadoc.skip=true -Dmaven.artifact.threads=25 -DnodeDownloadRoot=http://download.devel.redhat.com/rcm-guest/staging/rhba/dist/node/ -DnpmDownloadRoot=http://download.devel.redhat.com/rcm-guest/staging/rhba/dist/npm/ -DyarnDownloadRoot=http://download.devel.redhat.com/rcm-guest/staging/rhba/dist/yarn/ dependency:tree
+```
+
+### Step 5: Push and Create Pull Request
+
+Push your new branch and create a PR for review:
+
+```
+git push origin 9.104.x-prod
+```
+
+Once reviewed and merged, the repository will be ready for the product build.
+
+### Quick Command Reference
+
+```
+git checkout -b 9.104.x-prod
+find . -name pom.xml | xargs sed -i "s/>999-SNAPSHOT</>9.104.0</g"
+grep -Rni "999-SNAPSHOT" .
+git add . && git commit -m "Change version from 999-SNAPSHOT to 9.104.0"
+./productized/remove_modules.sh ./productized/modules
+git add . && git commit -m "Remove modules not part of the product"
+git push origin 9.104.x-prod
+```
+
+## Cut-off for kubesmarts/kie-tools repository
 
 1. Create a new branch from `main`, e.g: `9.102.x-prod`
     * No other changes are required, as CI is currently not working properly for this repository and the versions from the poms will be replaced to correct versions during productization build due to PME tool usage.
