@@ -156,25 +156,18 @@ git push origin 9.104.x-prod
 
 ## Cut-off for Images (kubesmarts/osl-images repository)
 
-1. Create a new branch from `main`, e.g: `9.102.x-prod`
-
-2. Change all versions references from previous release to current and open a PR with those changes.
-    * Version change can be done using bash command like: `$ find . -name "*.yaml" | xargs sed -i "s/1.35/1.36/g"`, to change from 1.35 to 1.36 release.
-
-3. After all changes are merged in kubesmarts/osl-images, including the version change, it is needed to update the cachito reference to the sha of commit on the top of the branch.
-    * Edit file `osl-operator-image/logic-rhel8-operator-image.yaml` and change `ref` field inside `osbs` block. Push the changes to the prod branch.
-
-There is no example PR yet for this repository as it was created after 1.35 and will be used first time for 1.36 release.
-
-## Cut-off for Images (kubesmarts/kie-tools repository)
-
 1. Create a new branch from `main`, e.g: `9.104.x-prod`
 
-2. Update the release version `package.json` file to the target version. E.g. `1.37.0`. Usually, this version is set to `0.0.0`.
+2. Change all versions references from previous release to current and open a PR with those changes.
+    * Version change can be done using bash command like: `$ find . -name "*.yaml" | xargs sed -i "s/1.36/1.37/g"`, to change from 1.36 to 1.37 release.
 
-3. Update versions in index.js files.
-    * `OSL__branchName` in `packages/redhat-env/env/index.js` with the proper branch name, e.g `1.36`
-    * `KIE_TOOLS_BUILD__streamName` in `packages/root-env/env/index.js` with proper stream version, e.g `1.36.0`
+3. Edit file `[osl-operator-image/logic-rhel9-operator-image.yaml](https://github.com/kubesmarts/osl-images/blob/9.104.x-prod/osl-operator-image/logic-rhel9-operator-image.yaml)` and change `ref` field inside `osbs` block. Push the changes to the prod branch.
+
+4. Update the release version `package.json` file to the target version. E.g. `1.37.0`. Usually, this version is set to `0.0.0`.
+
+5. Update versions in index.js files.
+    * `OSL__branchName` in `packages/redhat-env/env/index.js` with the proper branch name, e.g `1.37`
+    * `KIE_TOOLS_BUILD__streamName` in `packages/root-env/env/index.js` with proper stream version, e.g `1.37.0`
     * Variables in `packages/sonataflow-operator/env/index.js`:
        * `SONATAFLOW_OPERATOR__kogitoDataIndexPostgresqlImage=registry.redhat.io/openshift-serverless-1/logic-data-index-postgresql-rhel8:1.37.0`
        * `SONATAFLOW_OPERATOR__kogitoDataIndexEphemeralImage=registry.redhat.io/openshift-serverless-1/logic-data-index-ephemeral-rhel8:1.37.0`
@@ -184,52 +177,17 @@ There is no example PR yet for this repository as it was created after 1.35 and 
        * `SONATAFLOW_OPERATOR__sonataflowBuilderImage=registry.redhat.io/openshift-serverless-1/logic-swf-builder-rhel8:1.37.0`
        * `SONATAFLOW_OPERATOR__kogitoDBMigratorToolImage=registry.redhat.io/openshift-serverless-1/logic-db-migrator-tool-rhel8:1.37.0`
 
-4. ~~Bootstrap the root of kie-tools~~
-    * ~~From kie-tools root directory run `$ pnpm bootstrap`~~  [*Note*] you can skip this as we need only images to be bootstraped which is next step 
-    * Set environment variable to enable container image builds: `export KIE_TOOLS_BUILD__buildContainerImages=true`
-
-5. Bootstrap each image that needs to be productized
-    * `pnpm -F 'osl-data-index-ephemeral-image...' -F 'osl-data-index-postgresql-image...' -F 'osl-jobs-service-ephemeral-image...' -F 'osl-jobs-service-postgresql-image...' -F 'osl-swf-builder-image...' -F 'osl-swf-devmode-image...' -F 'osl-management-console-image...' -F 'osl-db-migrator-tool-image...' -F 'osl-operator-bundle-image...' -F '!@kie-tools/dmn-marshaller-backend-compatibility-tester' --workspace-concurrency=1 build:prod`
-
-6. ~~Build the dependencies of `osl-management-console-image` to avoid issues with Kogito/Drools versions later~~
-    * ~~`pnpm -r -F '@osl/osl-management-console-image...' build:dev`~~
-   
-    NOTE : The explicit separate dependency build step for osl-management-console-image is no longer in the script, these dependencies are handled within the unified build flow now.
-
-7. ~~Export productized versions as env variables~~
-    * ~~`export KOGITO_RUNTIME_version=9.103.0.redhat-00002`~~
-    * ~~`export SONATAFLOW_QUARKUS_DEVUI_VERSION=${KOGITO_RUNTIME_version}`~~
-    * ~~`export QUARKUS_PLATFORM_GROUPID=com.redhat.quarkus.platform`~~
-    * ~~`export QUARKUS_PLATFORM_version=3.15.4.redhat-00001`~~
-
-  NOTE : Exporting product version environment variables is no longer a core focus of the automated workflow. By default, these variables are managed within the build system, and manual overrides should only be applied when necessary.
-
-8. ~~Run build:dev for each prod image~~
-    * ~~`pnpm -F '@osl/osl-data-index-ephemeral-image' -F '@osl/osl-data-index-postgresql-image' -F '@osl/osl-jobs-service-ephemeral-image' -F '@osl/osl-jobs-service-postgresql-image' -F '@osl/osl-swf-builder-image' -F '@osl/osl-swf-devmode-image' -F '@osl/osl-management-console-image' -F '@osl/osl-db-migrator-tool-image' build:dev`~~
-
-   NOTE : The previous approach of executing build:dev individually for each production image has been deprecated. The current process consolidates the build into a single, targeted build:prod command leveraging filter flags.
-
-9. Commit all changes done in the images and open a PR to properly prod branch. To stage all required files, you can use:
+6. Commit all changes done in the images and open a PR to the current prod branch. To stage all required files, you can use:
     * `git add .`
-    * `git commit -m "update OSL images to version 1.36 CR1"`
-    * *Notes*: As a reference, you can take a look at the PR that was opened for OSL 1.35 CR1: https://github.com/kubesmarts/kie-tools/pull/23
+    * `git commit -m "update OSL images to version 1.37 CR1"`
 
-## Build bundle Operator Image (kubesmarts/kie-tools repository)
+## Build bundle Operator Image (kubesmarts/osl-images repository)
 
-The last image that is missing to be prepared is the Bundle image. The bundle image depends on the sha256 of the productized Operator that at this point may have been built or not yet. Anyway, the steps to prepare the bundle are the following ones.
+The last image that is missing to be prepared is the Bundle image. The bundle image depends on the sha256 sum of the productized Operator see (SRVLOGIC-339)[https://issues.redhat.com/browse/SRVLOGIC-339] that at this point may have been built or not yet. Anyway, the steps to prepare the bundle are the following ones.
 
-1. Bootstrap the bundle image
-    * `pnpm bootstrap -r -F '@osl/osl-operator-bundle-image...'`
+1. Replace all `:main` or `v0.0.0` versions in https://github.com/kubesmarts/osl-images/blob/9.104.x-prod/images-dist/logic-operator-bundle-image.yaml 
+2. Update Operator buildTag value, due SRVLOGIC-339 we use sha256 sum there instead in https://github.com/kubesmarts/osl-images/blob/9.104.x-prod/images-dist/modules/com.redhat.osl.bundleinstall/bundle/manifests/logic-operator-rhel9.clusterserviceversion.yaml#L748 
 
-2. Export required variables
-    * `export USE_IMAGE_DIGESTS=true`
-    * `export OSL_OPERATOR_IMAGE__buildTag=sha256:<operator_sha>`
-    * *Notes*: To find the operator sha you can either manually look on Brew for the latest build or run a helper script which is available on kie-tools repository: `./packages/osl-operator-bundle-image/resources/scripts/get-images-sha.sh 1.35`
+*Notes*: To find the operator sha you can either manually look on Brew for the latest build or run a helper script which is available on kubesmarts/kie-tools repository: `./packages/osl-operator-bundle-image/resources/scripts/get-images-sha.sh 1.37`
 
-3. Run build:dev for bundle image
-    * `pnpm -F '@osl/osl-operator-bundle-image'... build:dev`
-
-4. Commit all changes done in the bundle image and open a PR to properly prod branch. To stage all required files, you can use:
-    * `git add packages/osl-operator-bundle-image/`
-    * `git add -f packages/osl-operator-bundle-image/generated/bundle/manifests/logic-operator-rhel8.clusterserviceversion.yaml`
-    * `git commit -m "update bundle image to version 1.35 CR1"`
+3. Commit all changes done in the bundle image and open a PR to properly prod branch.
