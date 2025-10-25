@@ -213,3 +213,23 @@ There is no example PR yet for this repository as it was created after 1.35 and 
     * `git add .`
     * `git commit -m "update OSL images to version 1.36 CR1"`
     * *Notes*: As a reference, you can take a look at the PR that was opened for OSL 1.35 CR1: https://github.com/kubesmarts/kie-tools/pull/23
+
+## Build bundle Operator Image (kubesmarts/kie-tools repository)
+
+The last image that is missing to be prepared is the Bundle image. The bundle image depends on the sha256 of the productized Operator that at this point may have been built or not yet. Anyway, the steps to prepare the bundle are the following ones.
+
+1. Bootstrap the bundle image
+    * `pnpm bootstrap -r -F '@osl/osl-operator-bundle-image...'`
+
+2. Export required variables
+    * `export USE_IMAGE_DIGESTS=true`
+    * `export OSL_OPERATOR_IMAGE__buildTag=sha256:<operator_sha>`
+    * *Notes*: To find the operator sha you can either manually look on Brew for the latest build or run a helper script which is available on kie-tools repository: `./packages/osl-operator-bundle-image/resources/scripts/get-images-sha.sh 1.35`
+
+3. Run build:dev for bundle image
+    * `pnpm -F '@osl/osl-operator-bundle-image'... build:dev`
+
+4. Commit all changes done in the bundle image and open a PR to properly prod branch. To stage all required files, you can use:
+    * `git add packages/osl-operator-bundle-image/`
+    * `git add -f packages/osl-operator-bundle-image/generated/bundle/manifests/logic-operator-rhel8.clusterserviceversion.yaml`
+    * `git commit -m "update bundle image to version 1.35 CR1"`
